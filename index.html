@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<title>ままのこえ（試作）</title>
+<style>
+:root{--bg:#fbf6f0;--card:#fff;--ink:#3d342e;--sub:#8c7f76;--line:#eadfd4;--acc:#e07a5f;--acc2:#f4d9cf;--leaf:#7f9c84}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+header{padding:18px 16px 6px;max-width:560px;margin:auto}
+header h1{margin:0;font-size:22px;letter-spacing:.08em}
+header p{margin:0;color:var(--sub);font-size:12px}
+main{max-width:560px;margin:auto;padding:8px 16px 110px}
+h2{font-size:17px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.muted{color:var(--sub);font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.big{width:100%;padding:14px;font-size:17px}
+button.link{border:0;background:none;color:var(--sub);font-size:13px;padding:4px 6px;text-decoration:underline}
+input[type=text],input[type=date],textarea,select{font:inherit;color:inherit;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+textarea{min-height:120px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--sub);margin:14px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;padding:7px 13px}
+.chip.on{background:var(--acc2);border-color:var(--acc);font-weight:700}
+.seg{display:flex;gap:8px}.seg button{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fffdfb;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:140px;border:0;border-radius:0;background:none;padding:9px 2px 10px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:1px}
+nav button span{font-size:22px;line-height:1.2}
+nav button.on{color:var(--acc);font-weight:700}
+.month{font-size:13px;color:var(--sub);margin:22px 0 0;letter-spacing:.1em}
+.entry img.ph{width:100%;border-radius:12px;display:block;margin-bottom:10px}
+.entry .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--sub)}
+.tag{background:var(--acc2);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--ink)}
+.tag.who{background:#e3ecdf}
+.entry p{margin:8px 0;white-space:pre-wrap}
+audio{width:100%;margin-top:6px}
+.rec{display:flex;align-items:center;gap:12px}
+.recbtn{width:64px;height:64px;border-radius:50%;background:var(--acc);border:4px solid var(--acc2);color:#fff;font-size:24px;padding:0;flex:none}
+.recbtn.on{background:#b3402a;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(224,122,95,.18)}}
+.preview{width:100%;border-radius:12px;margin-top:8px;display:block}
+.srow{display:flex;gap:12px;align-items:center}
+.srow img,.srow .noimg{width:66px;height:88px;object-fit:cover;border-radius:10px;background:var(--acc2);flex:none}
+.srow b{display:block}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.strip figure{margin:0}.strip img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+.strip figcaption{font-size:12px;color:var(--sub);text-align:center}
+/* カメラ */
+#cam{position:fixed;inset:0;background:#111;color:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.stage{position:relative;width:min(100%,calc((100vh - 210px)*.75));aspect-ratio:3/4;background:#000;border-radius:14px;overflow:hidden}
+.stage video,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ghost{opacity:.4;pointer-events:none}
+#camMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:14px}
+.camctl{width:100%;max-width:420px;margin-top:10px}
+.camctl .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.camctl button{background:#333;border-color:#555;color:#fff}
+.shutter{width:68px;height:68px;border-radius:50%;background:#fff!important;border:5px solid #999!important;padding:0}
+.camctl input[type=range]{flex:1}
+/* 冊子 */
+.page{container-type:inline-size;background:#fffdf9;border:1px solid var(--line);aspect-ratio:148/210;width:100%;margin:12px 0;overflow:hidden;position:relative}
+.pg{position:absolute;inset:0;padding:7cqw;display:flex;flex-direction:column;font-size:3.3cqw;line-height:1.8}
+.pg img.ph{width:100%;height:56%;object-fit:cover;border-radius:2cqw}
+.pg .d{font-size:2.8cqw;color:var(--sub);margin-top:3cqw;letter-spacing:.1em}
+.pg .t{white-space:pre-wrap;flex:1;overflow:hidden;margin-top:1.5cqw}
+.pg.noph .t{font-size:4cqw;display:flex;align-items:center}
+.pg .foot{display:flex;justify-content:space-between;align-items:flex-end;font-size:2.4cqw;color:var(--sub)}
+.qr{width:15cqw;height:15cqw;border:.4cqw dashed var(--sub);display:flex;align-items:center;justify-content:center;text-align:center;font-size:2cqw;line-height:1.3}
+.pg.cover{align-items:center;justify-content:center;text-align:center;background:var(--acc2)}
+.pg.cover h3{font-size:7cqw;margin:0;letter-spacing:.1em}
+.pg.cover p{font-size:3.2cqw;margin:3cqw 0 0}
+@page{size:A5;margin:0}
+@media print{
+  header,nav,.noprint,main>section:not(#v-book){display:none!important}
+  html,body{background:#fff}main{max-width:none;padding:0}
+  .page{width:148mm;height:210mm;aspect-ratio:auto;margin:0;border:0;page-break-after:always;break-after:page}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>ままのこえ</h1>
+  <p>ママと子どもの思い出を、写真と声でのこす（試作版・データはこの端末の中だけ）</p>
+</header>
+
+<main>
+<!-- おもいで -->
+<section id="v-home">
+  <div id="empty" class="card" hidden>
+    <b>まだ記録がありません</b>
+    <p class="muted">下の「きろく」から、今日の気持ちを写真と声でのこしてみてください。<br>まず雰囲気を見たいときは、サンプルを入れられます。</p>
+    <button id="addSample">サンプルを入れてみる</button>
+  </div>
+  <div id="timeline"></div>
+  <p class="noprint" style="text-align:center"><button class="link" id="delSample" hidden>サンプルを消す</button></p>
+</section>
+
+<!-- きろく -->
+<section id="v-rec" hidden>
+  <h2>今日のこと、のこす</h2>
+  <div class="card">
+    <label class="f">だれの声？</label>
+    <div class="seg" id="who">
+      <button class="chip on" data-w="ママ">ママの声</button>
+      <button class="chip" data-w="子ども">子どもの声</button>
+    </div>
+    <label class="f">どんなこと？（いくつでも）</label>
+    <div class="chips" id="tags"></div>
+    <label class="f">日付</label>
+    <input type="date" id="date">
+    <label class="f">写真</label>
+    <button id="pickPhoto">📷 写真をえらぶ・撮る</button>
+    <input type="file" id="photoIn" accept="image/*" hidden>
+    <img id="photoPrev" class="preview" hidden alt="">
+    <label class="f">声でのこす</label>
+    <div class="rec">
+      <button class="recbtn" id="recBtn" aria-label="録音">●</button>
+      <div><b id="recState">ボタンを押して話す</b><div class="muted" id="recNote"></div></div>
+    </div>
+    <audio id="audioPrev" controls hidden></audio>
+    <label class="f">ことば（話すと自動で入ります。書いてもOK）</label>
+    <textarea id="text" placeholder="今日うれしかったこと、できるようになったこと、いまの気持ち…"></textarea>
+    <div class="muted" id="interim"></div>
+    <p><button class="pri big" id="save">のこす</button></p>
+  </div>
+</section>
+
+<!-- おなじ場所で -->
+<section id="v-spot" hidden>
+  <div id="spotList">
+    <h2>おなじ場所で、毎年1枚</h2>
+    <p class="muted">同じ場所・同じポーズで撮ると、成長がならんで見えます。撮るときは前の写真がうっすら重なって、位置合わせを手伝います。</p>
+    <div id="spots"></div>
+    <div class="card">
+      <label class="f" style="margin-top:0">あたらしい場所をつくる</label>
+      <input type="text" id="spotName" placeholder="例：玄関の前で／誕生日のソファ">
+      <p style="margin-bottom:0"><button id="addSpot">つくる</button></p>
+    </div>
+  </div>
+  <div id="spotDetail" hidden>
+    <button class="link" id="backSpots">← 一覧にもどる</button>
+    <h2 id="spotTitle"></h2>
+    <p><button class="pri big" id="shoot">📷 今回の1枚を撮る</button></p>
+    <div class="strip" id="shots"></div>
+    <p style="text-align:center"><button class="link" id="delSpot">この場所を消す</button></p>
+  </div>
+</section>
+
+<!-- 冊子 -->
+<section id="v-book" hidden>
+  <div class="noprint">
+    <h2>冊子にする</h2>
+    <div class="card">
+      <label class="f" style="margin-top:0">タイトル</label>
+      <input type="text" id="bookTitle" value="ままとこどもの1年">
+      <label class="f">期間</label>
+      <select id="bookYear"></select>
+      <p style="margin-bottom:0"><button class="pri big" id="print">PDFにする・印刷する</button></p>
+      <p class="muted" style="margin-bottom:0">A5サイズ・1ページに1つの思い出。印刷画面で「PDFに保存」を選べます。声のQRコードは公開版で入ります（いまは枠だけ）。</p>
+    </div>
+  </div>
+  <div id="pages"></div>
+</section>
+</main>
+
+<nav>
+  <button data-v="home" class="on"><span>🌼</span>おもいで</button>
+  <button data-v="rec"><span>🎙️</span>きろく</button>
+  <button data-v="spot"><span>📍</span>おなじ場所で</button>
+  <button data-v="book"><span>📖</span>冊子</button>
+</nav>
+
+<!-- 重ね撮りカメラ -->
+<div id="cam" hidden>
+  <div class="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <img id="ghost" alt="" hidden>
+    <div id="camMsg" hidden>カメラを使えませんでした。<br>下の「写真からえらぶ」で追加できます。</div>
+  </div>
+  <div class="camctl">
+    <div class="row" id="ghostRow"><span style="font-size:13px">前の写真</span><input type="range" id="opacity" min="0" max="80" value="40"><span style="font-size:13px">濃く</span></div>
+    <div class="row">
+      <button id="camClose">やめる</button>
+      <button class="shutter" id="shutter" aria-label="撮る"></button>
+      <button id="camFlip">🔄 切替</button>
+    </div>
+    <div class="row" style="justify-content:center"><button id="camFile">写真からえらぶ</button><input type="file" id="camFileIn" accept="image/*" hidden></div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const jp=s=>{const d=new Date(s+'T00:00');return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const urls=new WeakMap(), url=b=>{if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b)};
+const TAGS=['いまの気持ち','しあわせだったこと','できるようになったこと','子どものこと','がんばった私','わらったこと'];
+
+/* ---- 保存（端末内 IndexedDB） ---- */
+let db;
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('mamanokoe',1);
+  r.onupgradeneeded=()=>['entries','spots','shots'].forEach(s=>r.result.createObjectStore(s,{keyPath:'id'}));
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(s,m,fn)=>new Promise((res,rej)=>{const t=db.transaction(s,m),q=fn(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)});
+const all=s=>tx(s,'readonly',o=>o.getAll()), put=(s,v)=>tx(s,'readwrite',o=>o.put(v)), del=(s,id)=>tx(s,'readwrite',o=>o.delete(id));
+
+/* ---- 画像 ---- */
+const loadImg=b=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(b)});
+const toBlob=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+async function shrink(file,max=1600){const im=await loadImg(file),k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return toBlob(c)}
+// 3:4 に中央で切り抜く（重ね撮りで毎年そろえるため）
+function crop34(src,w,h){let sw=w,sh=h,sx=0,sy=0;if(w/h>3/4){sw=h*3/4;sx=(w-sw)/2}else{sh=w*4/3;sy=(h-sh)/2}
+  const c=document.createElement('canvas');c.width=1200;c.height=1600;c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,1200,1600);return toBlob(c)}
+
+/* ---- 画面切替 ---- */
+function show(v){$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  scrollTo(0,0);({home:renderHome,rec:()=>{},spot:renderSpots,book:renderBook})[v]()}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+/* ---- おもいで ---- */
+async function renderHome(){const es=(await all('entries')).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id.localeCompare(a.id));
+  $('#empty').hidden=es.length>0;$('#delSample').hidden=!es.some(e=>e.sample);
+  let h='',m='';for(const e of es){const ym=e.date.slice(0,7);if(ym!==m){m=ym;h+=`<div class="month">${+ym.slice(0,4)}年${+ym.slice(5)}月</div>`}
+    h+=`<div class="card entry">${e.photo?`<img class="ph" src="${url(e.photo)}" alt="">`:''}
+      <div class="meta"><span>${jp(e.date)}</span><span class="tag who">${esc(e.who)}の声</span>${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      ${e.text?`<p>${esc(e.text)}</p>`:''}${e.audio?`<audio controls src="${url(e.audio)}"></audio>`:''}
+      <div style="text-align:right"><button class="link" data-del="${e.id}">消す</button></div></div>`}
+  $('#timeline').innerHTML=h;
+  $$('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('この思い出を消しますか？')){await del('entries',b.dataset.del);renderHome()}})}
+
+/* ---- きろく ---- */
+let who='ママ',tags=new Set(),photo=null,audio=null,rec=null,recog=null,timer=null;
+$('#tags').innerHTML=TAGS.map(t=>`<button class="chip" data-t="${t}">${t}</button>`).join('');
+$$('#tags .chip').forEach(b=>b.onclick=()=>{const t=b.dataset.t;tags.has(t)?tags.delete(t):tags.add(t);b.classList.toggle('on')});
+$$('#who button').forEach(b=>b.onclick=()=>{who=b.dataset.w;$$('#who button').forEach(x=>x.classList.toggle('on',x===b))});
+$('#pickPhoto').onclick=()=>$('#photoIn').click();
+$('#photoIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;photo=await shrink(f);$('#photoPrev').src=url(photo);$('#photoPrev').hidden=false;e.target.value=''};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#recNote').textContent=SR?'話した言葉は下に文字で入ります':'このブラウザは自動文字起こしに未対応です（声は録音されます）';
+$('#recBtn').onclick=()=>rec?stopRec():startRec();
+async function startRec(){let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('マイクを使えませんでした。ブラウザの設定でマイクを許可してください。');return}
+  const mime=['audio/webm','audio/mp4'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+  const chunks=[];rec=new MediaRecorder(st,mime?{mimeType:mime}:{});
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());audio=new Blob(chunks,{type:rec.mimeType||mime});rec=null;
+    $('#audioPrev').src=url(audio);$('#audioPrev').hidden=false;$('#recBtn').classList.remove('on');$('#recBtn').textContent='●';$('#recState').textContent='録音できました（もう一度押すと録り直し）'};
+  rec.start();const t0=Date.now();$('#recBtn').classList.add('on');$('#recBtn').textContent='■';
+  timer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#recState').textContent=`録音中 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}（押すと終わり）`},300);
+  if(SR){try{recog=new SR();recog.lang='ja-JP';recog.continuous=true;recog.interimResults=true;
+    recog.onresult=ev=>{let tmp='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal){const t=$('#text');t.value+=(t.value&&!t.value.endsWith('\n')?'\n':'')+r[0].transcript.trim()}else tmp+=r[0].transcript}
+      $('#interim').textContent=tmp};recog.onerror=()=>{};recog.start()}catch(e){recog=null}}}
+function stopRec(){clearInterval(timer);if(recog){try{recog.stop()}catch(e){}recog=null}$('#interim').textContent='';if(rec&&rec.state!=='inactive')rec.stop()}
+$('#save').onclick=async()=>{if(rec){stopRec();await new Promise(r=>setTimeout(r,400))}
+  const text=$('#text').value.trim();if(!photo&&!audio&&!text){alert('写真・声・ことばのどれか1つを入れてください。');return}
+  await put('entries',{id:uid(),date:$('#date').value||iso(new Date()),who,tags:[...tags],text,photo,audio});
+  photo=audio=null;tags.clear();$('#text').value='';$('#photoPrev').hidden=$('#audioPrev').hidden=true;$$('#tags .chip').forEach(b=>b.classList.remove('on'));
+  $('#recState').textContent='ボタンを押して話す';show('home')};
+
+/* ---- おなじ場所で ---- */
+let curSpot=null;
+async function renderSpots(){$('#spotList').hidden=false;$('#spotDetail').hidden=true;curSpot=null;
+  const [sp,sh]=await Promise.all([all('spots'),all('shots')]);
+  $('#spots').innerHTML=sp.map(s=>{const mine=sh.filter(x=>x.spotId===s.id).sort((a,b)=>a.date<b.date?1:-1);
+    return `<div class="card srow" data-spot="${s.id}" style="cursor:pointer">${mine[0]?`<img src="${url(mine[0].photo)}" alt="">`:'<div class="noimg"></div>'}
+      <div><b>${esc(s.name)}</b><span class="muted">${mine.length}枚${mine[0]?`・さいご ${jp(mine[0].date)}`:''}</span></div></div>`}).join('');
+  $$('[data-spot]').forEach(c=>c.onclick=()=>openSpot(c.dataset.spot))}
+$('#addSpot').onclick=async()=>{const n=$('#spotName').value.trim();if(!n)return;const s={id:uid(),name:n};await put('spots',s);$('#spotName').value='';openSpot(s.id)};
+async function openSpot(id){curSpot=id;const s=(await all('spots')).find(x=>x.id===id);if(!s)return renderSpots();
+  const sh=(await all('shots')).filter(x=>x.spotId===id).sort((a,b)=>a.date<b.date?-1:1);
+  $('#spotList').hidden=true;$('#spotDetail').hidden=false;$('#spotTitle').textContent=s.name;
+  $('#shots').innerHTML=sh.length?sh.map(x=>`<figure><img src="${url(x.photo)}" alt=""><figcaption>${jp(x.date)} <button class="link" data-ds="${x.id}">消す</button></figcaption></figure>`).join(''):'<p class="muted">まだ写真がありません。最初の1枚を撮りましょう。</p>';
+  $$('[data-ds]').forEach(b=>b.onclick=async()=>{if(confirm('この写真を消しますか？')){await del('shots',b.dataset.ds);openSpot(id)}})}
+$('#backSpots').onclick=renderSpots;
+$('#delSpot').onclick=async()=>{if(!confirm('この場所と写真をすべて消しますか？'))return;for(const x of (await all('shots')).filter(x=>x.spotId===curSpot))await del('shots',x.id);await del('spots',curSpot);renderSpots()};
+
+/* 重ね撮りカメラ */
+let stream=null,facing='environment';
+$('#shoot').onclick=async()=>{const last=(await all('shots')).filter(x=>x.spotId===curSpot).sort((a,b)=>a.date<b.date?1:-1)[0];
+  const g=$('#ghost');if(last){g.src=url(last.photo);g.hidden=false}else g.hidden=true;$('#ghostRow').hidden=!last;$('#cam').hidden=false;startCam()};
+async function startCam(){stopCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}},audio:false});
+  $('#video').srcObject=stream;await $('#video').play();$('#camMsg').hidden=true}catch(e){$('#camMsg').hidden=false}}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#video').srcObject=null}
+function closeCam(){stopCam();$('#cam').hidden=true}
+$('#opacity').oninput=e=>$('#ghost').style.opacity=e.target.value/100;
+$('#camClose').onclick=closeCam;
+$('#camFlip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCam()};
+async function addShot(blob){await put('shots',{id:uid(),spotId:curSpot,date:iso(new Date()),photo:blob});closeCam();openSpot(curSpot)}
+$('#shutter').onclick=async()=>{const v=$('#video');if(!stream||!v.videoWidth){$('#camFileIn').click();return}addShot(await crop34(v,v.videoWidth,v.videoHeight))};
+$('#camFile').onclick=()=>$('#camFileIn').click();
+$('#camFileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=await loadImg(f);e.target.value='';addShot(await crop34(im,im.width,im.height))};
+
+/* ---- 冊子 ---- */
+async function renderBook(){const es=(await all('entries')).sort((a,b)=>a.date<b.date?-1:1),sel=$('#bookYear'),cur=sel.value;
+  const ys=[...new Set(es.map(e=>e.date.slice(0,4)))];
+  sel.innerHTML='<option value="">ぜんぶ</option>'+ys.map(y=>`<option value="${y}">${y}年</option>`).join('');sel.value=ys.includes(cur)?cur:'';
+  const list=es.filter(e=>!sel.value||e.date.startsWith(sel.value));
+  const span=list.length?`${jp(list[0].date).replace(/（.）/,'')} 〜 ${jp(list.at(-1).date).replace(/（.）/,'')}`:'';
+  $('#pages').innerHTML=`<div class="page"><div class="pg cover"><h3>${esc($('#bookTitle').value)}</h3><p>${span}</p><p>${list.length}の思い出</p></div></div>`+
+    (list.length?list.map(e=>`<div class="page"><div class="pg ${e.photo?'':'noph'}">${e.photo?`<img class="ph" src="${url(e.photo)}" alt="">`:''}
+      <div class="d">${jp(e.date)}　${esc(e.who)}の声</div><div class="t">${esc(e.text||'')}</div>
+      <div class="foot"><span>${(e.tags||[]).map(esc).join('・')}</span>${e.audio?'<div class="qr">声の<br>QR</div>':''}</div></div></div>`).join('')
+    :'<p class="muted noprint">記録がまだありません。</p>')}
+$('#bookTitle').oninput=renderBook;$('#bookYear').onchange=renderBook;$('#print').onclick=()=>print();
+
+/* ---- サンプル ---- */
+function paint(draw,w=900,h=1200){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return toBlob(c)}
+const scene=(a,b,emoji)=>paint((x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.font='320px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(emoji,w/2,h/2)},1200,900);
+const door=k=>paint((x,w,h)=>{x.fillStyle='#efe6da';x.fillRect(0,0,w,h);x.fillStyle='#c9b79f';x.fillRect(0,h*.86,w,h*.14);
+  x.fillStyle='#8a6f57';x.fillRect(w*.3,h*.16,w*.4,h*.7);x.fillStyle='#e9c46a';x.beginPath();x.arc(w*.64,h*.52,14,0,7);x.fill();
+  const H=h*.7*k,base=h*.88,cx=w*.5,r=H*.16;x.fillStyle='#e07a5f';x.beginPath();x.roundRect(cx-r*1.1,base-H+r*2,r*2.2,H-r*2,r*.6);x.fill();
+  x.fillStyle='#f6d2b8';x.beginPath();x.arc(cx,base-H+r,r,0,7);x.fill()});
+async function addSample(){const now=new Date(),ago=n=>iso(new Date(now.getTime()-n*864e5));
+  const S=[[3,'ママ',['できるようになったこと','しあわせだったこと'],'今日はじめて、ひとりで靴をはけた。\n「できた！」って振り向いた顔を、ずっと覚えていたい。','#fde2cf','#f7b7a3','👟'],
+   [40,'子ども',['わらったこと'],'「ママ、おつきさまがついてくるよ」\n帰り道、ずっと空を見ていた。','#cfd9ef','#9fb3d9','🌙'],
+   [200,'ママ',['いまの気持ち','がんばった私'],'夜泣きで3回起きた。正直しんどい。\nでも朝、にこっと笑われて全部ゆるしてしまった。私もよくやってる。','#dfeadb','#b7cfb4','☕']];
+  for(const [d,w,t,tx_,a,b,e] of S)await put('entries',{id:uid(),date:ago(d),who:w,tags:t,text:tx_,photo:await scene(a,b,e),audio:null,sample:true});
+  const sp={id:uid(),name:'玄関の前で（サンプル）',sample:true};await put('spots',sp);
+  await put('shots',{id:uid(),spotId:sp.id,date:ago(730),photo:await door(.38),sample:true});
+  await put('shots',{id:uid(),spotId:sp.id,date:ago(365),photo:await door(.5),sample:true});renderHome()}
+$('#addSample').onclick=addSample;
+$('#delSample').onclick=async()=>{for(const s of ['entries','spots','shots'])for(const x of await all(s))if(x.sample)await del(s,x.id);renderHome()};
+
+/* ---- 起動 ---- */
+$('#date').value=iso(new Date());
+openDB().then(d=>{db=d;renderHome()}).catch(()=>alert('この端末では保存領域を使えませんでした（プライベートブラウズでは保存できません）。'));
+</script>
+</body>
+</html>
